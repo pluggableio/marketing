@@ -11,26 +11,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Suggests WC Affiliate inside the "WooCommerce Status" card of the WP dashboard.
  *
- * Created by bootstrap.php. Nothing in here depends on the host plugin, so it can be created
+ * Host plugins create it. Nothing in here depends on the host, so it can be created
  * any number of times and the hooks are still added only once.
  *
  * @package Marketing
  *
- * @subpackage Placement
+ * @subpackage Promote_WCA
  *
  * @author Pluggable <hi@pluggable.io>
  */
-class Placement {
+class Promote_WCA {
 
 	const PLUGIN_SLUG = 'wc-affiliate';
 
 	const PLUGIN_FILE = 'wc-affiliate/wc-affiliate.php';
 
-	const ACTION = 'pl-wc-affiliate-placement-dismiss';
+	const ACTION = 'pl-promote-wca-dismiss';
 
-	const INSTALL_ACTION = 'pl-wc-affiliate-placement-install';
+	const INSTALL_ACTION = 'pl-promote-wca-install';
 
-	const META_KEY = 'pl_wc_affiliate_placement_dismissed';
+	const META_KEY = 'pl_promote_wca_dismissed';
 
 	// the white logo of the popup, inline as a Composer package has no URL of its own
 	const LOGO = 'data:image/png;base64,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';
@@ -40,8 +40,8 @@ class Placement {
 	}
 
 	public function hooks() {
-		if ( did_action( 'pl-wc-affiliate-placement' ) ) return;
-		do_action( 'pl-wc-affiliate-placement' );
+		if ( did_action( 'pl-promote-wca' ) ) return;
+		do_action( 'pl-promote-wca' );
 
 		// fired by WooCommerce only, while it builds the status card
 		add_action( 'woocommerce_after_dashboard_status_widget', [ $this, 'render' ] );
@@ -83,7 +83,7 @@ class Placement {
 		 *
 		 * @param bool $enabled Whether to show it. Default true.
 		 */
-		if ( ! apply_filters( 'pl_wc_affiliate_placement_enabled', true ) ) return;
+		if ( ! apply_filters( 'pl_promote_wca_enabled', true ) ) return;
 
 		if ( get_user_meta( get_current_user_id(), self::META_KEY, true ) ) return;
 
