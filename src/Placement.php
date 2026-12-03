@@ -72,6 +72,13 @@ class Placement {
 	}
 
 	public function render() {
+		/**
+		 * Turns the suggestion off for the whole site.
+		 *
+		 * @param bool $enabled Whether to show it. Default true.
+		 */
+		if ( ! apply_filters( 'pl_wc_affiliate_placement_enabled', true ) ) return;
+
 		if ( get_user_meta( get_current_user_id(), self::META_KEY, true ) ) return;
 
 		$url = $this->get_action_url();
