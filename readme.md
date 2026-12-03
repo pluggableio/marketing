@@ -1,13 +1,19 @@
 ## Marketing toolkit for Pluggable plugins
 
 
-### Placement
+### Promote_WCA
 
 Shows an "Increase Revenue" button for WC Affiliate in the "WooCommerce Status" card of the WP dashboard.
 Clicking it opens a popup that introduces WC Affiliate, with an "Install for free" (or "Activate for free") button.
 That button installs WC Affiliate from WordPress.org and activates it in one step.
-Host plugins need no code: Composer loads it with their `vendor/autoload.php`. Updating the package
-and releasing the plugin is enough.
+
+Create it in the host plugin on admin requests, including AJAX ones, as WooCommerce loads the card over AJAX:
+
+```php
+if ( is_admin() ) {
+	new \Pluggable\Marketing\Promote_WCA();
+}
+```
 
 It appears only when WooCommerce builds the card, WC Affiliate is not active and the user can install
 (or activate) it. Each user can dismiss it. With several host plugins it shows once.
@@ -15,5 +21,5 @@ It appears only when WooCommerce builds the card, WC Affiliate is not active and
 To turn it off, from a host plugin or the site's own code (this hides it for the whole site):
 
 ```php
-add_filter( 'pl_wc_affiliate_placement_enabled', '__return_false' );
+add_filter( 'pl_promote_wca_enabled', '__return_false' );
 ```
