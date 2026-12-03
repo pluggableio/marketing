@@ -4,7 +4,7 @@
 ### Placement
 
 Shows an "Increase Revenue" button for WC Affiliate in the "WooCommerce Status" card of the WP dashboard.
-Clicking it opens a popup that introduces WC Affiliate, with an "Install Now" (or "Activate Now") button.
+Clicking it opens a popup that introduces WC Affiliate, with an "Install for free" (or "Activate for free") button.
 Host plugins need no code: Composer loads it with their `vendor/autoload.php`. Updating the package
 and releasing the plugin is enough.
 
