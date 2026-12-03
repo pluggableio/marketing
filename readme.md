@@ -15,3 +15,9 @@ if ( is_admin() ) {
 
 It appears only when WooCommerce builds the card, WC Affiliate is not active and the user can install
 (or activate) it. Each user can dismiss it. Several host plugins can create it; it shows once.
+
+To turn it off for the whole site:
+
+```php
+add_filter( 'pl_wc_affiliate_placement_enabled', '__return_false' );
+```
