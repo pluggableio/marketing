@@ -167,7 +167,7 @@ class Placement {
 					<?php endforeach; ?>
 				</ul>
 				<div class="pl-wc-affiliate-popup-footer">
-					<button type="button" class="button pl-wc-affiliate-close"><?php esc_html_e( 'Maybe later', 'pluggable' ); ?></button>
+					<button type="button" class="button pl-wc-affiliate-close pl-wc-affiliate-later"><?php esc_html_e( 'Maybe later', 'pluggable' ); ?></button>
 					<a class="button button-primary pl-wc-affiliate-cta" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $cta ); ?></a>
 				</div>
 			</div>
@@ -181,6 +181,9 @@ class Placement {
 			#pl-wc-affiliate-popup li .dashicons{color:#8523f5}
 			#pl-wc-affiliate-popup .pl-wc-affiliate-popup-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 			#pl-wc-affiliate-popup .pl-wc-affiliate-x{position:absolute;top:12px;right:12px;padding:0;border:0;background:none;cursor:pointer;color:#787c82}
+			/* a plain text button, in the colour of the paragraph; keyboard users still get a focus outline */
+			#pl-wc-affiliate-popup .pl-wc-affiliate-later,#pl-wc-affiliate-popup .pl-wc-affiliate-later:hover,#pl-wc-affiliate-popup .pl-wc-affiliate-later:focus{color:inherit;background:none;border:0;box-shadow:none}
+			#pl-wc-affiliate-popup .pl-wc-affiliate-later:focus-visible{outline:2px solid #8523f5}
 			#pl-wc-affiliate-popup .pl-wc-affiliate-cta{background-color:#8523f5;border-color:#8523f5}
 			#pl-wc-affiliate-popup .pl-wc-affiliate-cta:hover,#pl-wc-affiliate-popup .pl-wc-affiliate-cta:focus{background-color:#6f17d4;border-color:#6f17d4}
 		</style>
