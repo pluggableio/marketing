@@ -28,6 +28,8 @@ class Placement {
 
 	const ACTION = 'pl-wc-affiliate-placement-dismiss';
 
+	const INSTALL_ACTION = 'pl-wc-affiliate-placement-install';
+
 	const META_KEY = 'pl_wc_affiliate_placement_dismissed';
 
 	// the white logo of the popup, inline as a Composer package has no URL of its own
@@ -44,6 +46,7 @@ class Placement {
 		// fired by WooCommerce only, while it builds the status card
 		add_action( 'woocommerce_after_dashboard_status_widget', [ $this, 'render' ] );
 		add_action( 'wp_ajax_' . self::ACTION, [ $this, 'dismiss' ] );
+		add_action( 'wp_ajax_' . self::INSTALL_ACTION, [ $this, 'install' ] );
 	}
 
 	/**
@@ -138,6 +141,42 @@ class Placement {
 					$item.insertAfter($sales).add($sales).addClass('pl-half')
 				}
 
+				// install and activate without leaving the page; after a failure the link works as usual
+				$(popup).on( 'click', '.pl-wc-affiliate-cta', function(e){
+					var $cta = $(this)
+
+					if ( $cta.data('failed') ) return
+
+					e.preventDefault()
+
+					if ( 'true' === $cta.attr('aria-disabled') ) return
+
+					var $label = $cta.find('.pl-wca-label')
+					var label  = $label.text()
+					var $error = $(popup).find('.pl-wca-error').prop('hidden', true)
+
+					$cta.attr('aria-disabled', 'true')
+					$label.text( $cta.data('busy') )
+
+					var fail = function( message ){
+						$cta.removeAttr('aria-disabled').data('failed', true)
+						$label.text(label)
+						$error.text( message || '<?php echo esc_js( __( 'Something went wrong. Click again to continue on the WordPress screen.', 'pluggable' ) ); ?>' ).prop('hidden', false)
+					}
+
+					$.post( ajaxurl, { action: '<?php echo esc_js( self::INSTALL_ACTION ); ?>', _wpnonce: $cta.data('nonce') } )
+						.done( function( response ){
+							if ( response && response.success ) {
+								window.location.href = response.data.redirect
+							} else {
+								fail( response && response.data && response.data.message )
+							}
+						} )
+						.fail( function(){
+							fail()
+						} )
+				} )
+
 				$item.on( 'click', '.pl-wc-affiliate-dismiss', function(){
 					$.post( ajaxurl, { action: '<?php echo esc_js( self::ACTION ); ?>', _wpnonce: $(this).data('nonce') } )
 					$sales.removeClass('pl-half')
@@ -180,6 +219,7 @@ class Placement {
 			__( 'Every visit and sale tracked live', 'pluggable' ),
 			__( 'Built only for WooCommerce', 'pluggable' ),
 		];
+		$busy = file_exists( WP_PLUGIN_DIR . '/' . self::PLUGIN_FILE ) ? __( 'Activating…', 'pluggable' ) : __( 'Installing…', 'pluggable' );
 		?>
 		<dialog id="pl-wc-affiliate-popup" aria-labelledby="pl-wc-affiliate-popup-title" tabindex="-1">
 			<div class="pl-wca-card">
@@ -214,12 +254,13 @@ class Placement {
 					</ul>
 					<div class="pl-wca-footer">
 						<div class="pl-wca-actions">
-							<a class="pl-wc-affiliate-cta" href="<?php echo esc_url( $url ); ?>">
-								<?php echo esc_html( $cta ); ?>
+							<a class="pl-wc-affiliate-cta" href="<?php echo esc_url( $url ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( self::INSTALL_ACTION ) ); ?>" data-busy="<?php echo esc_attr( $busy ); ?>">
+								<span class="pl-wca-label"><?php echo esc_html( $cta ); ?></span>
 								<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
 							</a>
 							<button type="button" class="pl-wc-affiliate-close pl-wc-affiliate-later"><?php esc_html_e( 'Maybe later', 'pluggable' ); ?></button>
 						</div>
+						<p class="pl-wca-error" role="alert" hidden></p>
 						<span class="pl-wca-rating"><span aria-hidden="true">&#9733;</span> <b>4.6</b> <?php esc_html_e( 'on WordPress.org', 'pluggable' ); ?> &middot; <?php esc_html_e( 'No monthly fees', 'pluggable' ); ?></span>
 					</div>
 				</div>
@@ -256,6 +297,8 @@ class Placement {
 			#pl-wc-affiliate-popup .pl-wca-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 			#pl-wc-affiliate-popup .pl-wc-affiliate-cta{height:50px;display:flex;align-items:center;gap:9px;padding:0 22px;border-radius:14px;background:#6D28D9;color:#fff;font-size:15.5px;font-weight:700;text-decoration:none;box-shadow:0 5px 0 #3B0F8C}
 			#pl-wc-affiliate-popup .pl-wc-affiliate-cta:hover,#pl-wc-affiliate-popup .pl-wc-affiliate-cta:focus{background:#5B21B6;color:#fff}
+			#pl-wc-affiliate-popup .pl-wc-affiliate-cta[aria-disabled="true"]{opacity:.7;cursor:progress}
+			#pl-wc-affiliate-popup .pl-wca-error{font-size:13px;line-height:1.4;color:#b32d2e}
 			#pl-wc-affiliate-popup .pl-wc-affiliate-later{height:50px;padding:0 14px;border:0;background:transparent;color:#5E5178;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 			#pl-wc-affiliate-popup .pl-wca-rating{font-size:12.5px;color:#5E5178}
 			#pl-wc-affiliate-popup .pl-wca-rating > span{color:#F5A300}
@@ -270,6 +313,70 @@ class Placement {
 			}
 		</style>
 		<?php
+	}
+
+	/**
+	 * Install WC Affiliate from WordPress.org if it is missing, then activate it.
+	 */
+	public function install() {
+		check_ajax_referer( self::INSTALL_ACTION );
+
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+		$installed = file_exists( WP_PLUGIN_DIR . '/' . self::PLUGIN_FILE );
+
+		if ( ! current_user_can( 'activate_plugin', self::PLUGIN_FILE ) || ( ! $installed && ! current_user_can( 'install_plugins' ) ) ) {
+			wp_send_json_error( [ 'message' => __( 'You are not allowed to do this.', 'pluggable' ) ], 403 );
+		}
+
+		// anything printed on the way would break the JSON answer
+		ob_start();
+
+		$result = $installed ? true : $this->download();
+
+		if ( ! is_wp_error( $result ) ) {
+			$result = activate_plugin( self::PLUGIN_FILE );
+		}
+
+		ob_end_clean();
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( [ 'message' => wp_strip_all_tags( $result->get_error_message() ) ] );
+		}
+
+		wp_send_json_success( [ 'redirect' => admin_url( 'admin.php?page=' . self::PLUGIN_SLUG ) ] );
+	}
+
+	/**
+	 * Install the plugin files, the way WordPress does it from the "Add Plugins" screen.
+	 *
+	 * @return true|\WP_Error
+	 */
+	public function download() {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		$api = plugins_api( 'plugin_information', [ 'slug' => self::PLUGIN_SLUG, 'fields' => [ 'sections' => false ] ] );
+
+		if ( is_wp_error( $api ) ) return $api;
+
+		$skin   = new \WP_Ajax_Upgrader_Skin();
+		$result = ( new \Plugin_Upgrader( $skin ) )->install( $api->download_link );
+
+		if ( is_wp_error( $result ) ) return $result;
+
+		if ( is_wp_error( $skin->result ) ) return $skin->result;
+
+		if ( $skin->get_errors()->has_errors() ) return $skin->get_errors();
+
+		// null: WordPress needs FTP details, which only its own screen can ask for
+		if ( true !== $result ) {
+			return new \WP_Error( 'install_failed', __( 'Could not install automatically. Click again to continue on the WordPress screen.', 'pluggable' ) );
+		}
+
+		return true;
 	}
 
 	/**
