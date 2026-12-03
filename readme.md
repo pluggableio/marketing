@@ -4,6 +4,7 @@
 ### Placement
 
 Shows an "Increase Revenue" button for WC Affiliate in the "WooCommerce Status" card of the WP dashboard.
+Clicking it opens a popup that introduces WC Affiliate, with an "Install Now" (or "Activate Now") button.
 Create it in the host plugin on admin requests, including AJAX ones, as WooCommerce loads the card over AJAX:
 
 ```php
