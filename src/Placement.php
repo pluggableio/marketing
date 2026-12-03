@@ -11,8 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Suggests WC Affiliate inside the "WooCommerce Status" card of the WP dashboard.
  *
- * Nothing in here depends on the host plugin, so any number of hosts can create it
- * and the hooks are still added only once.
+ * Created by bootstrap.php. Nothing in here depends on the host plugin, so it can be created
+ * any number of times and the hooks are still added only once.
  *
  * @package Marketing
  *
