@@ -88,7 +88,6 @@ class Placement {
 		$cta = file_exists( WP_PLUGIN_DIR . '/' . self::PLUGIN_FILE ) ? __( 'Activate Now', 'pluggable' ) : __( 'Install Now', 'pluggable' );
 		?>
 		<li class="pl-wc-affiliate">
-			<span class="pl-wc-affiliate-label"><?php esc_html_e( 'Start an affiliate program', 'pluggable' ); ?></span>
 			<button type="button" class="button button-primary button-small pl-wc-affiliate-open" aria-haspopup="dialog"><?php esc_html_e( 'Increase Revenue', 'pluggable' ); ?></button>
 			<button type="button" class="pl-wc-affiliate-dismiss" data-nonce="<?php echo esc_attr( wp_create_nonce( self::ACTION ) ); ?>">
 				<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
@@ -97,8 +96,7 @@ class Placement {
 		</li>
 		<?php $this->popup( $url, $cta ); ?>
 		<style type="text/css">
-			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate{position:relative;padding:9px 28px 9px 12px}
-			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate .pl-wc-affiliate-label{display:block;font-size:13px;line-height:1.5;margin-bottom:2px;color:#646970}
+			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate{position:relative;display:flex;align-items:center;min-height:57px;box-sizing:border-box;padding:9px 28px 9px 12px}
 			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate .button{display:inline-block;padding:0 8px;color:#fff;background-color:#8523f5;border-color:#8523f5}
 			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate .button:hover,#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate .button:focus{background-color:#6f17d4;border-color:#6f17d4}
 			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate .pl-wc-affiliate-dismiss{position:absolute;top:4px;right:4px;padding:0;border:0;background:none;cursor:pointer;color:#a7aaad}
@@ -107,6 +105,7 @@ class Placement {
 			#woocommerce_dashboard_status .wc_status_list li.pl-half{width:50%!important;clear:none!important}
 			#woocommerce_dashboard_status .wc_status_list li.sales-this-month.pl-half{border-right:1px solid #ececec}
 			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate.pl-half{border-top:0}
+			#woocommerce_dashboard_status .wc_status_list li.pl-wc-affiliate.pl-half + li{clear:both}
 			/* the sparkline would cover the amount in half a row; keep its size, WooCommerce still draws into it */
 			#woocommerce_dashboard_status .wc_status_list li.sales-this-month.pl-half a .wc_sparkline{visibility:hidden}
 		</style>
